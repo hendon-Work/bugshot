@@ -2,13 +2,23 @@
   xmlns:tools="http://schemas.android.com/tools">
 
   <uses-permission android:name="android.permission.INTERNET"/>
-  <!-- OPTIONAL PERMISSIONS, REMOVE WHATEVER YOU DO NOT NEED -->
+  <!-- Overlay (Floating Button) -->
   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
   <uses-permission android:name="android.permission.VIBRATE"/>
-  <!-- These require runtime permissions on M -->
+
+  <!-- Screenshot / Screen Recording (MediaProjection) -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
+
+  <!-- Logcat collection -->
+  <uses-permission android:name="android.permission.READ_LOGS"/>
+
+  <!-- Network state -->
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+
+  <!-- Storage -->
   <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" tools:replace="android:maxSdkVersion"/>
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32" tools:replace="android:maxSdkVersion"/>
-  <!-- END OPTIONAL PERMISSIONS -->
 
   <queries>
     <!-- Support checking for http(s) links via the Linking API -->
@@ -26,5 +36,29 @@
         <category android:name="android.intent.category.LAUNCHER"/>
       </intent-filter>
     </activity>
+
+    <!-- Overlay floating button service -->
+    <service
+      android:name=".overlay.OverlayService"
+      android:exported="false" />
+
+    <!-- Media projection foreground service (Android 14+) -->
+    <service
+      android:name=".capture.MediaProjectionService"
+      android:foregroundServiceType="mediaProjection"
+      android:exported="false" />
+
+    <!-- Accessibility service for repro step recording -->
+    <service
+      android:name=".logging.AccessibilityLoggerService"
+      android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+      android:exported="false">
+      <intent-filter>
+        <action android:name="android.accessibilityservice.AccessibilityService" />
+      </intent-filter>
+      <meta-data
+        android:name="android.accessibilityservice"
+        android:resource="@xml/accessibility_service_config" />
+    </service>
   </application>
 </manifest>
